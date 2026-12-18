@@ -107,7 +107,8 @@ jobs:
           rc=${PIPESTATUS[0]}
           set -e
           if [ "$rc" -ne 0 ]; then
-            message=$(tail -n 100 /tmp/docker-build.log | sed -E 's/(TOKEN|PASSWORD|SECRET|KEY)=[^[:space:]]+/\1=<redacted>/Ig' | tr '\n' ' ' | tr '\r' ' ' | sed 's/%/%25/g')
+            message=$(grep -vE '[0-9]+[KMG][[:space:]]+\.+|Saving to:' /tmp/docker-build.log | tail -n 40 | sed -E 's/(TOKEN|PASSWORD|SECRET|KEY)=[^[:space:]]+/\1=<redacted>/Ig' | tr '\n' ' ' | tr '\r' ' ' | sed 's/%/%25/g')
+            message=${message: -3500}
             echo "::error title=Docker build failure::$message"
             exit "$rc"
           fi
