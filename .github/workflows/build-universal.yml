@@ -47,11 +47,13 @@ jobs:
 
       - name: Build Universal Docker Images
         shell: bash
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
         run: |
           set +e
-          (for tag in $(echo "${{ steps.meta.outputs.tags }}" | tr ',' '\n');
-          do
-            docker manifest create $tag $tag-amd64;
+          (printf '%s\n' "$IMAGE_TAGS" | while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker manifest create "$tag" "$tag-amd64"
           done) 2>&1 | tee /tmp/manifest-build.log
           rc=${PIPESTATUS[0]}
           set -e
@@ -63,8 +65,11 @@ jobs:
           fi
 
       - name: Push Universal Docker Image
-        run: 
-          for tag in $(echo "${{ steps.meta.outputs.tags }}" | tr ',' '\n');
-          do
-            docker manifest push $tag;
+        shell: bash
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          printf '%s\n' "$IMAGE_TAGS" | while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            docker manifest push "$tag"
           done
