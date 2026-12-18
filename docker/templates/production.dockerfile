@@ -1,17 +1,20 @@
 # Production environment Dockerfile template
 ARG PYTHON_VERSION=dhi.io/python:3-debian13-sfw-ent-dev
 ARG DEBIAN_MIRROR="http://deb.debian.org/debian testing main"
-ARG PYTHON_PACKAGES="httpx==0.27.2 requests==2.32.3 jinja2==3.1.6 PySocks httpx[socks]"
+ARG PYTHON_PACKAGES="httpx==0.27.2 requests==2.33.0 jinja2==3.1.6 PySocks httpx[socks]"
 ARG NODEJS_VERSION=v20.11.1
 ARG NODEJS_MIRROR="https://npmmirror.com/mirrors/node"
 ARG TARGETARCH
 
 FROM ${PYTHON_VERSION}
+ENV DEBIAN_FRONTEND=noninteractive
 
 # Install system dependencies
 RUN echo "deb ${DEBIAN_MIRROR}" > /etc/apt/sources.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
+       -o Dpkg::Options::="--force-confdef" \
+       -o Dpkg::Options::="--force-confold" \
        pkg-config \
        libseccomp-dev \
        wget \
