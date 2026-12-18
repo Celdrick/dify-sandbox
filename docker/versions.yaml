@@ -1,7 +1,7 @@
 # Version configuration file - centralized management of all software versions
 versions:
   # Base images
-  python: "dhi.io/python:3-debian13-sfw-ent-dev"
+  python: "dhi.io/python:3.14-debian13-dev"
   golang: "1.26.10"
   nodejs: "v24.22.1"
   

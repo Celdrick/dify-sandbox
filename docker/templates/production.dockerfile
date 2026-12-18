@@ -1,5 +1,5 @@
 # Production environment Dockerfile template
-ARG PYTHON_VERSION=dhi.io/python:3-debian13-sfw-ent-dev
+ARG PYTHON_VERSION=dhi.io/python:3.14-debian13-dev
 ARG DEBIAN_MIRROR="http://deb.debian.org/debian testing main"
 ARG PYTHON_PACKAGES="httpx==0.27.2 requests==2.33.0 jinja2==3.1.6 PySocks httpx[socks]"
 ARG NODEJS_VERSION=v20.11.1
