@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DOCKERHUB_IMAGE: ${{ vars.DIFY_SANDBOX_IMAGE_NAME || 'langgenius/dify-sandbox' }}
+      DOCKER_CLI_EXPERIMENTAL: enabled
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -50,6 +51,7 @@ jobs:
         env:
           IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
         run: |
+          set -x
           set +e
           (printf '%s\n' "$IMAGE_TAGS" | while IFS= read -r tag; do
             [ -n "$tag" ] || continue
@@ -57,6 +59,13 @@ jobs:
           done) 2>&1 | tee /tmp/manifest-build.log
           rc=${PIPESTATUS[0]}
           set -e
+          {
+            echo '### Universal manifest build'
+            echo "Exit status: $rc"
+            echo '```text'
+            tail -n 30 /tmp/manifest-build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -ne 0 ]; then
             message=$(tail -n 30 /tmp/manifest-build.log | sed -E 's/(TOKEN|PASSWORD|SECRET|KEY)=[^[:space:]]+/\1=<redacted>/Ig' | tr '\n' ' ' | tr '\r' ' ' | sed 's/%/%25/g')
             message=${message: -3500}
