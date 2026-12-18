@@ -1,12 +1,10 @@
 akshare
 alembic
 aiohttp
-asyncio
 beautifulsoup4
 bcrypt
 celery
 chardet
-configparser
 cryptography
 dashscope
 decorator
@@ -30,8 +28,6 @@ openpyxl
 oracledb
 pandas
 passlib
-pathlib
-pdfminer
 PDFminer.six
 prettytable
 psycopg2-binary
