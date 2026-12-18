@@ -100,7 +100,16 @@ jobs:
           ./generate.sh production ${{ inputs.arch }}
 
       - name: Run Build Docker Image
-        run: docker build -t dify-sandbox -f ./docker/${{ inputs.arch }}-production.gen.dockerfile .
+        shell: bash
+        run: |
+          set -o pipefail
+          docker build -t dify-sandbox -f ./docker/${{ inputs.arch }}-production.gen.dockerfile . 2>&1 | tee /tmp/docker-build.log
+          rc=${PIPESTATUS[0]}
+          if [ "$rc" -ne 0 ]; then
+            message=$(tail -n 100 /tmp/docker-build.log | sed -E 's/(TOKEN|PASSWORD|SECRET|KEY)=[^[:space:]]+/\1=<redacted>/Ig' | tr '\n' ' ' | tr '\r' ' ' | sed 's/%/%25/g')
+            echo "::error title=Docker build failure::$message"
+            exit "$rc"
+          fi
 
       - name: Tag Docker Images
         run: 
