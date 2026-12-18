@@ -11,7 +11,7 @@ jobs:
   build-amd64:
     uses: ./.github/workflows/build.yml
     with:
-      runner: depot-ubuntu-24.04-4
+      runner: ubuntu-latest
       arch: amd64
       arch_label: AMD64
     secrets:
@@ -20,7 +20,7 @@ jobs:
 
   build-universal:
     needs: [build-amd64]
-    runs-on: depot-ubuntu-24.04
+    runs-on: ubuntu-latest
     env:
       DOCKERHUB_IMAGE: ${{ vars.DIFY_SANDBOX_IMAGE_NAME || 'langgenius/dify-sandbox' }}
     steps:
