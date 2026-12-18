@@ -46,11 +46,21 @@ jobs:
             type=raw,value=${{ github.ref_name }},enable=${{ startsWith(github.ref, 'refs/tags/') }}
 
       - name: Build Universal Docker Images
-        run:
-          for tag in $(echo "${{ steps.meta.outputs.tags }}" | tr ',' '\n');
+        shell: bash
+        run: |
+          set +e
+          (for tag in $(echo "${{ steps.meta.outputs.tags }}" | tr ',' '\n');
           do
             docker manifest create $tag $tag-amd64;
-          done
+          done) 2>&1 | tee /tmp/manifest-build.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            message=$(tail -n 30 /tmp/manifest-build.log | sed -E 's/(TOKEN|PASSWORD|SECRET|KEY)=[^[:space:]]+/\1=<redacted>/Ig' | tr '\n' ' ' | tr '\r' ' ' | sed 's/%/%25/g')
+            message=${message: -3500}
+            echo "::error title=Universal manifest build failure::$message"
+            exit "$rc"
+          fi
 
       - name: Push Universal Docker Image
         run: 
