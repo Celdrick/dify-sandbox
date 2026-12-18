@@ -8,6 +8,7 @@ ARG TARGETARCH
 
 FROM ${PYTHON_VERSION}
 ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHON_PATH=python3
 
 # Install system dependencies
 RUN echo "deb ${DEBIAN_MIRROR}" > /etc/apt/sources.list \
